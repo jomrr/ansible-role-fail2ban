@@ -1,0 +1,10 @@
+---
+# role: fail2ban
+# file: tasks/install.yml
+
+- name: install | Install fail2ban
+  become: true
+  become_user: root
+  ansible.builtin.package:
+    name: fail2ban
+    state: present

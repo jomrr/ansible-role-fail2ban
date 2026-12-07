@@ -1,0 +1,41 @@
+---
+# role: fail2ban
+# file: tasks/assert.yml
+
+- name: assert | Validate action names
+  ansible.builtin.assert:
+    that: __fail2ban_invalid_names | length == 0
+    fail_msg: "Invalid action names (empty or containing whitespace or path separators): {{ __fail2ban_invalid_names | to_json }}"
+    quiet: true
+  vars:
+    __fail2ban_invalid_names: "{{ fail2ban_actions | map(attribute='name') | reject('match', __fail2ban_name_pattern) | list }}"
+
+- name: assert | Validate filter names
+  ansible.builtin.assert:
+    that: __fail2ban_invalid_names | length == 0
+    fail_msg: "Invalid filter names (empty or containing whitespace or path separators): {{ __fail2ban_invalid_names | to_json }}"
+    quiet: true
+  vars:
+    __fail2ban_invalid_names: "{{ fail2ban_filters | map(attribute='name') | reject('match', __fail2ban_name_pattern) | list }}"
+
+- name: assert | Validate jail names
+  ansible.builtin.assert:
+    that: __fail2ban_invalid_names | length == 0
+    fail_msg: "Invalid jail names (empty or containing whitespace or path separators): {{ __fail2ban_invalid_names | to_json }}"
+    quiet: true
+  vars:
+    __fail2ban_invalid_names: "{{ fail2ban_jails | map(attribute='name') | reject('match', __fail2ban_name_pattern) | list }}"
+
+- name: assert | Validate single-line INI values
+  ansible.builtin.assert:
+    that: __fail2ban_invalid_options | length == 0
+    fail_msg: |-
+      INI values must be single lines without CR, LF or NUL:
+      {% for entry in __fail2ban_invalid_options %}
+      {{ entry.0.path }} [{{ entry.1.section }}] {{ entry.1.option }}
+      {% endfor %}
+    quiet: true
+  vars:
+    __fail2ban_invalid_options: >-
+      {{ __fail2ban_ini_files | subelements('options') | selectattr('1.value', 'defined')
+         | selectattr('1.value', 'search', __fail2ban_line_break) | list }}

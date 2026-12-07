@@ -1,0 +1,21 @@
+---
+# role: fail2ban
+# file: vars/main.yml
+
+__fail2ban_name_pattern: '^[^/\\\s]+\Z'
+__fail2ban_line_break: '[\r\n\x00]'
+
+__fail2ban_ini_files: >-
+  {%- set files = [dict(path='/etc/fail2ban/jail.local', options=fail2ban_jail_local)] -%}
+  {%- for directory, entries in [('action.d', fail2ban_actions), ('filter.d', fail2ban_filters), ('jail.d', fail2ban_jails)] -%}
+    {%- for entry in entries -%}
+      {%- set _ = files.append(dict(path='/etc/fail2ban/' ~ directory ~ '/' ~ entry.name ~ '.local', options=entry.options)) -%}
+    {%- endfor -%}
+  {%- endfor -%}
+  {{ files | selectattr('options') | list }}
+
+__fail2ban_ini_attributes:
+  owner: root
+  group: root
+  mode: '0640'
+  backup: true

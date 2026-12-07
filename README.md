@@ -32,8 +32,8 @@ enabled jails, matching log sources, and configured ban actions.
 
 - Gather Ansible facts, including the default IPv4 route for the default
   ignoreip setting.
-- The fail2ban package must be available from the configured package
-  repositories.
+- Install jomrr.general >= 1.5.1 for INI updates and community.general for
+  package management on openSUSE.
 - Enabled jails require existing log sources and the tools used by their
   actions.
 
@@ -41,6 +41,8 @@ enabled jails, matching log sources, and configured ban actions.
 
 ```yaml
 collections:
+  - name: jomrr.general
+    version: '>=1.5.1'
   - name: community.general
     version: '>=12.0.0'
 ```
@@ -243,6 +245,7 @@ fail2ban_jails: []
 
 Native modules support check mode on hosts with fail2ban already installed.
 
+- Use --diff to see the changes for each managed INI file.
 - A first installation in check mode cannot create the package-provided
   directories or service.
 
@@ -271,6 +274,8 @@ service state are idempotent.
 - Names must be nonempty and contain no path separators or whitespace.
 - Every INI option requires section and option; state defaults to present, which
   also requires value.
+- Option values must fit on one line. The role rejects CR, LF and NUL before
+  installing packages or changing files.
 - Set state to absent to remove an option without supplying value; omitting an
   entry leaves existing settings intact.
 - Keep option entries unique per file and section to ensure an idempotent
